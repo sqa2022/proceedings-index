@@ -1,0 +1,58 @@
+version: "1"
+kind: miner
+slug: proceedings-index
+name: Proceedings Index
+protocol: generic
+description: Search Crossref conference proceedings by paper title and return citable DOI records for engineering literature reviews.
+base_url: https://api.crossref.org
+rate_limit_per_sec: 1
+cache_ttl_sec: 1800
+circuit_threshold: 3
+circuit_cooldown_seconds: 60
+endpoints:
+  - path: /proceedings
+    external_path: /works
+    method: GET
+    description: Search titles for a computing or engineering research topic. This index covers proceedings only. Use concise topical keywords, excluding instructions and author or date restrictions.
+    intents: [ACADEMIC_SEARCH_GENERAL]
+    params:
+      query:
+        required:
+          - name: terms
+            type: string
+            description: Title words or a paper title in the original language, with no search instructions.
+            intents: ["*"]
+          - name: filter
+            type: string
+            description: Always send type:proceedings-article to restrict results to conference papers.
+            intents: ["*"]
+          - name: rows
+            type: integer
+            description: Request five ranked records.
+            intents: ["*"]
+          - name: select
+            type: string
+            description: Return title,DOI,container-title,issued,URL only.
+            intents: ["*"]
+    param_map:
+      terms: query.title
+semantics:
+  supported_intents: [ACADEMIC_SEARCH_GENERAL]
+intent_mapping:
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: /proceedings
+    input:
+      terms: {from: query, how: "Keep title keywords. Drop search instructions, restrictions and requests for citation format."}
+      filter: {from: const, value: "type:proceedings-article"}
+      rows: {from: const, value: 5}
+      select: {from: const, value: "title,DOI,container-title,issued,URL"}
+    output:
+      total_matches: {path: message.total-results}
+      paper_titles: {path: "message.items[].title.0"}
+      dois: {path: "message.items[].DOI"}
+      answer:
+        path: message.items
+        how: "List relevant titles with DOI, proceedings and issued year in source order. Keep each title paired with the DOI from that record. Report no relevant matches if warranted. Do not attribute findings to a title."
+      brief:
+        path: message.items
+        how: "Summarize the top relevant conference hit in at most 80 characters. For an empty result say no matching proceedings."

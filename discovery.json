@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-24T15:21:55.827Z",
+  "client": "@modelcontextprotocol/sdk 1.32.3",
+  "server": {
+    "name": "telegraph",
+    "title": "Telegraph Protocol",
+    "version": "2.4.4",
+    "websiteUrl": "https://anjoman.ai"
+  },
+  "network": "Sepolia",
+  "request": {
+    "name": "telegraph_ranking",
+    "arguments": {
+      "intent": "ACADEMIC_SEARCH_GENERAL"
+    }
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"epoch\": 266,\n  \"next_ranking_in\": \"1h29m20s\",\n  \"intents\": \"Not ranked yet: an ask goes to a miner the node's LLM picks.\"\n}"
+      }
+    ]
+  }
+}
