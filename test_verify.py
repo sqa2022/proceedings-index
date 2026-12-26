@@ -8,10 +8,10 @@ class ProceedingsChecks(unittest.TestCase):
         parsed = urlparse(url(q))
         self.assertEqual(parsed.netloc, 'api.crossref.org')
         params = parse_qs(parsed.query)
-        self.assertEqual(params['query.title'], [q])
-        self.assertEqual(params['filter'], ['type:proceedings-article'])
+        self.assertEqual(params['query.bibliographic'], [q])
+        self.assertEqual(params['filter'], ['type:journal-article,type:proceedings-article'])
         self.assertEqual(params['rows'], ['5'])
-        self.assertEqual(set(params['select'][0].split(',')), {'DOI','title','URL','container-title','issued'})
+        self.assertEqual(set(params['select'][0].split(',')), {'DOI','title','URL','container-title','issued','type'})
 
     def test_empty_query(self):
         with self.assertRaises(ValueError):

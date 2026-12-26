@@ -17,7 +17,7 @@ mapping = config["intent_mapping"][intent]
 
 def url(terms):
     if not terms.strip():
-        raise ValueError("Missing title terms")
+        raise ValueError("Missing citation or search terms")
     assert mapping["endpoint"] == endpoint["path"]
     params = {}
     for key, spec in mapping["input"].items():
@@ -47,13 +47,15 @@ def extract(data):
         doi = read(record, doi_path[1])
         if not title.strip() or not doi.startswith("10.") or "/" not in doi:
             raise ValueError("Malformed citation")
-        pairs.append({"title": title, "doi": doi})
+        pairs.append({"title": title, "doi": doi, "type": record.get("type"),
+                      "venue": record.get("container-title", []),
+                      "date": record.get("issued", {}).get("date-parts")})
     return count, pairs
 
 
 def demo(query):
     started = time.monotonic()
-    req = Request(url(query), headers={"User-Agent": "ProceedingsIndex/1.0 (https://github.com/sqa2022/proceedings-index)"})
+    req = Request(url(query), headers={"User-Agent": "ProceedingsIndex/2.0 (https://github.com/sqa2022/proceedings-index)"})
     with urlopen(req, timeout=25) as response:
         data = json.load(response)
     count, matches = extract(data)
